@@ -206,7 +206,7 @@ export function QRDisplay() {
               {!hideBranding && (
                 <div className="border-t border-[#F1F5F9] bg-[#F9FAFB] px-6 py-3 text-center">
                   <p className="text-[11.5px] text-[#6B7280] font-medium">
-                    Powered by <span className="text-[#111827] font-semibold">UPI Smart QR</span>
+                    Powered by <span className="text-[#111827] font-semibold">BNX-PAY</span>
                   </p>
                 </div>
               )}

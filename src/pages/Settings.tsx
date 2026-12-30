@@ -51,7 +51,7 @@ export function Settings() {
 
   const handleExport = () => {
     const payload = {
-      app: 'UPI Smart QR',
+      app: 'BNX-PAY',
       version: 2,
       account: activeUser?.name ?? 'User',
       exportedAt: new Date().toISOString(),
@@ -212,7 +212,7 @@ export function Settings() {
 
           <div className="border-t border-subtle pt-2">
             <Toggle
-              label="Show UPI Smart QR branding"
+              label="Show BNX-PAY branding"
               checked={settings.defaultShowBranding}
               onChange={(val) => updateSettings({ defaultShowBranding: val })}
             />

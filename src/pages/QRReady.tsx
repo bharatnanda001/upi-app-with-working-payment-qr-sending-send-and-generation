@@ -278,7 +278,7 @@ export function QRReady() {
           {config.display.showBranding && (
             <div className="border-t border-[#F1F5F9] bg-[#F8FAFC] px-4 py-2.5 text-center">
               <p className="text-[11px] text-[#64748B] font-medium">
-                Powered by <span className="text-[#111827] font-semibold">UPI Smart QR</span>
+                Powered by <span className="text-[#111827] font-semibold">BNX-PAY</span>
               </p>
             </div>
           )}

@@ -52,10 +52,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => navigate('/')}
                 className="flex items-center gap-2.5 min-w-0 focus-ring rounded-xl py-1 -ml-1 px-1"
               >
-                <BrandMark className="h-8 w-8 rounded-xl" />
-                <span className="text-[15.5px] font-semibold tracking-[-0.02em] text-primary truncate">
-                  UPI Smart QR
-                </span>
+                <BrandMark className="h-9 w-9 rounded-xl" />
+                <div className="min-w-0 text-left leading-tight">
+                  <p className="text-[15px] font-bold tracking-[-0.02em] text-primary truncate">
+                    BNX-PAY
+                  </p>
+                  <p className="text-[9.5px] font-semibold tracking-[0.06em] uppercase text-secondary truncate">
+                    Payment Demand App
+                  </p>
+                </div>
               </button>
 
               {/* Right compact controls */}

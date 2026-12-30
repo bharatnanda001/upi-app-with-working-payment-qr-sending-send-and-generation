@@ -377,7 +377,7 @@ export function Admin() {
                 onChange={(val) => setDraftDisplay({ embedLogo: val })}
               />
               <Toggle
-                label="Show UPI Smart QR branding"
+                label="Show BNX-PAY branding"
                 checked={config.display.showBranding}
                 onChange={(val) => setDraftDisplay({ showBranding: val })}
               />
