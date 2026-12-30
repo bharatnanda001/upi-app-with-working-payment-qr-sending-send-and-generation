@@ -248,12 +248,12 @@ export function QRReady() {
             >
               <QRCanvas
                 value={upiUri}
-                size={216}
+                size={176}
                 fgColor={config.appearance.fgColor}
                 bgColor={config.appearance.bgColor}
                 errorCorrection={config.appearance.errorCorrection}
                 logoDataUrl={config.display.embedLogo ? config.logoDataUrl : null}
-                margin={2}
+                margin={1}
                 onScanabilityChange={setIsScannable}
               />
             </div>

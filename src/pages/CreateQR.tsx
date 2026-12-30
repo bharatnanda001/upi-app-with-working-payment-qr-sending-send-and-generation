@@ -159,10 +159,10 @@ export function CreateQR() {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="space-y-4 pb-6"
+      className="space-y-3 pb-4"
     >
       {/* Merchant Amount Input */}
-      <section className="rounded-3xl border border-subtle bg-surface p-4 shadow-card space-y-3">
+      <section className="rounded-3xl border border-subtle bg-surface p-3.5 shadow-card space-y-2.5">
         <div className="text-center">
           <span className="text-[12px] font-semibold uppercase tracking-[0.07em] text-secondary">
             Enter amount
@@ -229,7 +229,7 @@ export function CreateQR() {
         >
           <div className="h-1.5 w-full bg-[#087F5B]" />
 
-          <div className="px-6 py-5 flex flex-col items-center text-center">
+          <div className="px-5 py-4 flex flex-col items-center text-center">
             {activeLogo && (
               <div className="h-11 w-11 rounded-xl border border-[#E2E8F0] bg-white p-1 mb-2 overflow-hidden flex items-center justify-center">
                 <img
@@ -247,28 +247,28 @@ export function CreateQR() {
             )}
 
             {config.display.showAmount && hasFixedAmount && (
-              <p className="text-[34px] font-bold tracking-[-0.03em] text-[#111827] tabular-nums leading-none mt-2 mb-3">
+              <p className="text-[28px] font-bold tracking-[-0.03em] text-[#111827] tabular-nums leading-none mt-1.5 mb-2">
                 {formatINR(numericAmount)}
               </p>
             )}
 
             <div
-              className="rounded-2xl p-2.5 border border-[#E2E8F0] mt-1"
+              className="rounded-2xl p-2 border border-[#E2E8F0] mt-1"
               style={{ backgroundColor: config.appearance.bgColor || '#FFFFFF' }}
             >
               {upiUri ? (
                 <QRCanvas
                   value={upiUri}
-                  size={212}
+                  size={160}
                   fgColor={config.appearance.fgColor}
                   bgColor={config.appearance.bgColor}
                   errorCorrection={config.appearance.errorCorrection}
                   logoDataUrl={config.display.embedLogo ? activeLogo : null}
-                  margin={2}
+                  margin={1}
                   onScanabilityChange={setIsScannable}
                 />
               ) : (
-                <div className="w-[212px] h-[212px] flex items-center justify-center text-center text-[13.5px] font-medium text-[#64748B] px-4">
+                <div className="w-[160px] h-[160px] flex items-center justify-center text-center text-[12.5px] font-medium text-[#64748B] px-3">
                   Enter an amount above to generate the QR code
                 </div>
               )}

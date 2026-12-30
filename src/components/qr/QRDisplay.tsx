@@ -179,7 +179,7 @@ export function QRDisplay() {
                 >
                   <QRCanvas
                     value={upiUri}
-                    size={260}
+                    size={210}
                     fgColor={config.appearance.fgColor}
                     bgColor={config.appearance.bgColor}
                     errorCorrection={config.appearance.errorCorrection}
