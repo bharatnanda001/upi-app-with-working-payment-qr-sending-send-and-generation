@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Maximize2, Minimize2, X, Eye, EyeOff } from 'lucide-react';
+import { Maximize2, Minimize2, ChevronLeft, Eye, EyeOff } from 'lucide-react';
 import { QRCanvas } from './QRCanvas';
 import { generateUpiUri } from '@/lib/upi';
 import { formatINR } from '@/lib/utils';
@@ -93,42 +93,43 @@ export function QRDisplay() {
               }}
             />
 
-            {/* Floating minimal control bar */}
-            <div className="fixed top-4 right-4 z-10 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHideBranding((v) => !v)}
-                className="h-9 px-3 rounded-lg bg-surface/90 backdrop-blur border border-subtle text-[12.5px] font-medium text-secondary hover:text-primary inline-flex items-center gap-1.5 shadow-subtle transition-colors focus-ring"
-                title={hideBranding ? 'Show branding' : 'Hide branding'}
-              >
-                {hideBranding ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">
-                  {hideBranding ? 'Show branding' : 'Hide branding'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={toggleBrowserFullscreen}
-                className="h-9 px-3 rounded-lg bg-surface/90 backdrop-blur border border-subtle text-[12.5px] font-medium text-secondary hover:text-primary inline-flex items-center gap-1.5 shadow-subtle transition-colors focus-ring"
-                title={isBrowserFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              >
-                {isBrowserFullscreen ? (
-                  <Minimize2 className="h-3.5 w-3.5" />
-                ) : (
-                  <Maximize2 className="h-3.5 w-3.5" />
-                )}
-                <span className="hidden sm:inline">
-                  {isBrowserFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                </span>
-              </button>
+            {/* Floating minimal control bar — Back button on top-left */}
+            <div className="fixed top-[calc(var(--safe-top)+12px)] inset-x-4 z-20 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={handleExit}
-                className="h-9 px-3 rounded-lg bg-surface/90 backdrop-blur border border-subtle text-[12.5px] font-medium text-primary hover:bg-muted inline-flex items-center gap-1.5 shadow-subtle transition-colors focus-ring"
+                className="h-10 pl-2 pr-3.5 rounded-full bg-surface/95 backdrop-blur border border-subtle text-[14px] font-semibold text-primary hover:bg-muted inline-flex items-center gap-1 shadow-card transition-colors active:scale-[0.97] focus-ring"
               >
-                <X className="h-4 w-4" />
-                <span>Exit</span>
+                <ChevronLeft className="h-5 w-5" />
+                <span>Back</span>
               </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHideBranding((v) => !v)}
+                  className="h-10 px-3 rounded-full bg-surface/95 backdrop-blur border border-subtle text-[12.5px] font-medium text-secondary hover:text-primary inline-flex items-center gap-1.5 shadow-card transition-colors focus-ring"
+                  title={hideBranding ? 'Show branding' : 'Hide branding'}
+                >
+                  {hideBranding ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  <span className="hidden sm:inline">
+                    {hideBranding ? 'Show' : 'Hide'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleBrowserFullscreen}
+                  className="h-10 w-10 rounded-full bg-surface/95 backdrop-blur border border-subtle text-secondary hover:text-primary inline-flex items-center justify-center shadow-card transition-colors focus-ring"
+                  title={isBrowserFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                  aria-label={isBrowserFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                >
+                  {isBrowserFullscreen ? (
+                    <Minimize2 className="h-4 w-4" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Centered Digital Standee Card */}
