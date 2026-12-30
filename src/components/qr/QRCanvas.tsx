@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { renderQrToCanvas } from '@/lib/qr-generator';
-import { verifyQrCanvasReadability } from '@/lib/qr-decoder';
+import { getContrastRatio, cn } from '@/lib/utils';
 import type { ErrorCorrectionLevel } from '@/types';
-import { cn } from '@/lib/utils';
 
 export interface QRCanvasProps {
   value: string;
@@ -16,7 +15,7 @@ export interface QRCanvasProps {
   onScanabilityChange?: (scannable: boolean) => void;
 }
 
-export function QRCanvas({
+export const QRCanvas = memo(function QRCanvas({
   value,
   size,
   fgColor,
@@ -37,7 +36,11 @@ export function QRCanvas({
     let cancelled = false;
     setRenderError(false);
 
-    // Render at crisp pixel density for retina displays
+    // Instant contrast check instead of heavy per-keystroke ZXing decode
+    if (onScanabilityChange) {
+      onScanabilityChange(getContrastRatio(fgColor, bgColor) >= 3);
+    }
+
     const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
     const renderSize = Math.round(size * dpr);
 
@@ -49,17 +52,9 @@ export function QRCanvas({
       errorCorrection,
       logoDataUrl,
       margin,
-    })
-      .then(() => {
-        if (cancelled) return;
-        if (onScanabilityChange && canvas) {
-          const ok = verifyQrCanvasReadability(canvas, value);
-          onScanabilityChange(ok);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setRenderError(true);
-      });
+    }).catch(() => {
+      if (!cancelled) setRenderError(true);
+    });
 
     return () => {
       cancelled = true;
@@ -88,4 +83,4 @@ export function QRCanvas({
       aria-label="Generated UPI Payment QR Code"
     />
   );
-}
+});

@@ -8,7 +8,6 @@ import {
   Trash2,
   QrCode,
 } from 'lucide-react';
-import { decodeUpiQrFromFile } from '@/lib/qr-decoder';
 import { readFileAsDataUrl, formatINR, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -41,6 +40,7 @@ export function QRUploader({ onDecoded, onClear, compact = false }: QRUploaderPr
       const dataUrl = await readFileAsDataUrl(file);
       setPreviewUrl(dataUrl);
 
+      const { decodeUpiQrFromFile } = await import('@/lib/qr-decoder');
       const result = await decodeUpiQrFromFile(file);
       setDecoded(result);
       setStatus('success');

@@ -67,22 +67,6 @@ async function decodeQrFromImageUrl(imageUrl: string): Promise<string> {
   );
 }
 
-/**
- * Verifies that a rendered QR canvas can actually be decoded back to the expected text.
- */
-export function verifyQrCanvasReadability(
-  canvas: HTMLCanvasElement,
-  expectedUri: string
-): boolean {
-  try {
-    const reader = new BrowserQRCodeReader();
-    const result = reader.decodeFromCanvas(canvas);
-    return result.getText() === expectedUri;
-  } catch {
-    return false;
-  }
-}
-
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
