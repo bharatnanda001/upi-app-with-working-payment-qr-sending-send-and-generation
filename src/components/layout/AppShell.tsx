@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { QrCode, FolderKanban, ShieldCheck, Settings, Sun, Moon } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { AccountSwitcherSheet } from './AccountSwitcherSheet';
@@ -15,7 +15,6 @@ const bottomNavItems = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const navigate = useNavigate();
 
   const settings = useAppStore((s) => s.settings);
   const setTheme = useAppStore((s) => s.setTheme);
@@ -36,94 +35,89 @@ export function AppShell({ children }: { children: ReactNode }) {
     setTheme(currentIsDark ? 'light' : 'dark');
   };
 
-  const isQRReady = location.pathname === '/qr-ready';
+  const isSettingsActive = location.pathname === '/settings' || location.pathname === '/business-profile';
 
   return (
     <div className="min-h-[100dvh] bg-canvas text-primary flex flex-col items-center">
       {/* Subtle centered mobile app frame on desktop/tablet, full-width on smartphones */}
       <div className="w-full max-w-[540px] min-h-[100dvh] flex flex-col bg-canvas sm:border-x sm:border-subtle/70 sm:shadow-[0_0_60px_rgba(15,23,42,0.06)] dark:sm:shadow-[0_0_60px_rgba(0,0,0,0.45)] relative">
-        {/* Compact Mobile Header (58px + safe top) */}
-        {!isQRReady && (
-          <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-subtle pt-safe">
-            <div className="h-[58px] px-4 flex items-center justify-between gap-2">
-              {/* Brand */}
+        {/* Compact Mobile Header */}
+        <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-subtle pt-safe">
+          <div className="h-[58px] px-3.5 flex items-center justify-between gap-2">
+            {/* Brand */}
+            <Link
+              to="/"
+              className="flex items-center gap-2 min-w-0 focus-ring rounded-xl py-1 px-1"
+            >
+              <BrandMark className="h-9 w-9 rounded-xl" />
+              <div className="min-w-0 text-left leading-tight">
+                <p className="text-[14.5px] font-bold tracking-[-0.02em] text-primary truncate">
+                  BNX-PAY
+                </p>
+                <p className="text-[9px] font-semibold tracking-[0.06em] uppercase text-secondary truncate">
+                  Payment Demand App
+                </p>
+              </div>
+            </Link>
+
+            {/* Right compact controls */}
+            <div className="flex items-center gap-1 shrink-0">
+              {activeUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setAccountSheetOpen(true);
+                  }}
+                  aria-label={`Switch account (current: ${activeUser.name})`}
+                  className="h-9 w-9 sm:w-auto sm:pl-1 sm:pr-2.5 rounded-full border border-subtle bg-surface hover:bg-muted flex items-center justify-center gap-1.5 transition-colors focus-ring active:scale-[0.97]"
+                >
+                  <span
+                    className="h-6 w-6 rounded-full text-white text-[10.5px] font-semibold flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: activeUser.avatarColor }}
+                  >
+                    {activeUser.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="hidden sm:inline text-[12px] font-medium text-primary max-w-[68px] truncate">
+                    {activeUser.name}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => navigate('/')}
-                className="flex items-center gap-2.5 min-w-0 focus-ring rounded-xl py-1 -ml-1 px-1"
+                onClick={toggleTheme}
+                aria-label={currentIsDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="h-10 w-10 rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-muted transition-colors focus-ring active:scale-[0.96]"
               >
-                <BrandMark className="h-9 w-9 rounded-xl" />
-                <div className="min-w-0 text-left leading-tight">
-                  <p className="text-[15px] font-bold tracking-[-0.02em] text-primary truncate">
-                    BNX-PAY
-                  </p>
-                  <p className="text-[9.5px] font-semibold tracking-[0.06em] uppercase text-secondary truncate">
-                    Payment Demand App
-                  </p>
-                </div>
+                {currentIsDark ? (
+                  <Sun className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                )}
               </button>
 
-              {/* Right compact controls */}
-              <div className="flex items-center gap-1 shrink-0">
-                {activeUser && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      setAccountSheetOpen(true);
-                    }}
-                    aria-label={`Switch account (current: ${activeUser.name})`}
-                    className="h-9 pl-1 pr-2.5 rounded-full border border-subtle bg-surface hover:bg-muted flex items-center gap-1.5 transition-colors focus-ring active:scale-[0.97]"
-                  >
-                    <span
-                      className="h-6 w-6 rounded-full text-white text-[10.5px] font-semibold flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: activeUser.avatarColor }}
-                    >
-                      {activeUser.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="text-[12px] font-medium text-primary max-w-[68px] truncate">
-                      {activeUser.name}
-                    </span>
-                  </button>
+              <Link
+                to="/settings"
+                onClick={() => triggerHaptic(6)}
+                aria-label="Open settings"
+                className={cn(
+                  'h-10 w-10 rounded-full flex items-center justify-center transition-colors focus-ring active:scale-[0.96]',
+                  isSettingsActive
+                    ? 'bg-brand-soft text-brand'
+                    : 'text-secondary hover:text-primary hover:bg-muted'
                 )}
-
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={currentIsDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                  className="h-10 w-10 rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-muted transition-colors focus-ring active:scale-[0.96]"
-                >
-                  {currentIsDark ? (
-                    <Sun className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  ) : (
-                    <Moon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('/settings')}
-                  aria-label="Open settings"
-                  className="h-10 w-10 rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-muted transition-colors focus-ring active:scale-[0.96]"
-                >
-                  <Settings className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                </button>
-              </div>
+              >
+                <Settings className="h-[18px] w-[18px]" strokeWidth={isSettingsActive ? 2.2 : 1.9} />
+              </Link>
             </div>
-          </header>
-        )}
+          </div>
+        </header>
 
         {/* Main Scrollable Content */}
-        <main
-          className={cn(
-            'flex-1 w-full px-4 sm:px-5 pt-4',
-            isQRReady ? 'pb-8 pt-safe' : 'pb-nav-safe'
-          )}
-        >
-          {children}
-        </main>
+        <main className="flex-1 w-full px-4 sm:px-5 pt-4 pb-nav-safe">{children}</main>
 
-        {/* Fixed 4-item Bottom Navigation Bar */}
+        {/* Fixed 3-item Bottom Navigation Bar */}
         <nav
           className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] z-40 bg-surface/95 backdrop-blur-md border-t border-subtle pb-safe"
           aria-label="Primary navigation"
@@ -133,10 +127,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               const Icon = item.icon;
               const isActive =
                 item.to === '/'
-                  ? location.pathname === '/'
-                  : item.to === '/create'
-                    ? location.pathname === '/create' || location.pathname === '/qr-ready'
-                    : location.pathname.startsWith(item.to);
+                  ? location.pathname === '/' || location.pathname === '/create'
+                  : location.pathname.startsWith(item.to);
 
               return (
                 <NavLink
