@@ -11,7 +11,7 @@ export interface GenerateUpiParams {
 
 /**
  * Generates an official UPI payment URI using URLSearchParams.
- * Example: upi://pay?pa=merchant@oksbi&pn=Aarav%20Store&am=250.00&cu=INR&tn=Order%20104
+ * Example: upi://pay?pa=merchant@oksbi&pn=Bhanu%20Confectionary&am=250.00&cu=INR&tn=Order%20104
  */
 export function generateUpiUri({
   upiId,

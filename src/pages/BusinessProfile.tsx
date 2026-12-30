@@ -80,7 +80,7 @@ export function BusinessProfile() {
 
         <Input
           label="Business name"
-          placeholder="e.g., Aarav Electronics"
+          placeholder="e.g., Bhanu Confectionary"
           value={form.businessName}
           onChange={(e) => setForm((f) => ({ ...f, businessName: e.target.value }))}
           className="h-[50px] text-[15px] rounded-xl"

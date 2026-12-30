@@ -240,7 +240,7 @@ export function Admin() {
 
         <Input
           label="Business / Payee Name"
-          placeholder="e.g., Aarav Store"
+          placeholder="e.g., Bhanu Confectionary"
           value={payeeName}
           onChange={(e) => setPayeeName(e.target.value)}
           className="h-[50px] text-[15px] rounded-xl"
