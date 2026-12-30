@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F5F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-muted-rgb: 239 243 246;
+  --text-primary: #111827;
+  --text-secondary-rgb: 100 116 139;
+  --border-rgb: 226 232 240;
+  --brand-rgb: 8 127 91;
+  --brand-hover: #066B4C;
+  --brand-accent: #10B981;
+  --brand-soft: rgba(8, 127, 91, 0.09);
+  --brand-border: rgba(8, 127, 91, 0.30);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-standee: 0 24px 48px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-height: 64px;
+}
+
+.dark {
+  --bg-canvas: #090D14;
+  --bg-surface: #111827;
+  --bg-elevated: #182230;
+  --bg-muted-rgb: 27 37 51;
+  --text-primary: #F8FAFC;
+  --text-secondary-rgb: 148 163 184;
+  --border-rgb: 38 50 68;
+  --brand-rgb: 16 185 129;
+  --brand-hover: #059669;
+  --brand-accent: #34D399;
+  --brand-soft: rgba(16, 185, 129, 0.14);
+  --brand-border: rgba(16, 185, 129, 0.38);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-standee: 0 32px 64px -16px rgba(0, 0, 0, 0.65), 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-canvas text-primary transition-colors duration-200;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.25);
+    border-radius: 9999px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-ring {
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:border-brand;
+}
+
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+.pb-nav-safe {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 16px);
+}
+
+.bottom-above-nav {
+  bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
