@@ -157,11 +157,5 @@ export function buildWhatsAppShareUrl(params: {
   lines.push(`Pay directly using any UPI app:`);
   lines.push(params.upiUri);
 
-  if (params.paymentLink) {
-    lines.push('');
-    lines.push(`Or open QR page:`);
-    lines.push(params.paymentLink);
-  }
-
   return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
 }

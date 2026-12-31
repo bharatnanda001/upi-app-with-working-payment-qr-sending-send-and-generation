@@ -255,7 +255,7 @@ export function ShareSheet({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[14.5px] font-semibold text-primary">Share on WhatsApp</p>
-            <p className="text-[12px] text-secondary">Send direct UPI link &amp; QR page</p>
+            <p className="text-[12px] text-secondary">Send amount &amp; direct UPI link</p>
           </div>
         </button>
 
