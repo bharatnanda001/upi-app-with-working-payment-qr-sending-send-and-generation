@@ -9,6 +9,7 @@ import { Admin } from '@/pages/Admin';
 import { MyQRCodes } from '@/pages/MyQRCodes';
 import { BusinessProfile } from '@/pages/BusinessProfile';
 import { Settings } from '@/pages/Settings';
+import { PayLink } from '@/pages/PayLink';
 import { useAppStore } from '@/store/app-store';
 
 function ThemeManager() {
@@ -39,19 +40,32 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ThemeManager />
-        <AppShell>
-          <Routes>
-            <Route path="/" element={<CreateQR />} />
-            <Route path="/create" element={<CreateQR />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/qr-codes" element={<MyQRCodes />} />
-            <Route path="/business-profile" element={<BusinessProfile />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </AppShell>
-        <QRDisplay />
-        <ToastContainer />
+        <Routes>
+          {/* Standalone customer-facing short payment link page */}
+          <Route path="/p/:code" element={<PayLink />} />
+
+          {/* Merchant app shell */}
+          <Route
+            path="*"
+            element={
+              <>
+                <AppShell>
+                  <Routes>
+                    <Route path="/" element={<CreateQR />} />
+                    <Route path="/create" element={<CreateQR />} />
+                    <Route path="/admin" element={<Admin />} />
+                    <Route path="/qr-codes" element={<MyQRCodes />} />
+                    <Route path="/business-profile" element={<BusinessProfile />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </AppShell>
+                <QRDisplay />
+                <ToastContainer />
+              </>
+            }
+          />
+        </Routes>
       </BrowserRouter>
     </MotionConfig>
   );

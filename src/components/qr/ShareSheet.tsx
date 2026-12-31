@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Share2,
   MessageCircle,
@@ -6,10 +6,12 @@ import {
   Copy,
   Link2,
   Check,
+  Hash,
 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { generateQrPngDataUrl } from '@/lib/qr-generator';
 import { buildWhatsAppShareUrl } from '@/lib/upi';
+import { createShortPaymentLink } from '@/lib/short-link';
 import { downloadCardAsPng, triggerDownload } from '@/lib/export';
 import { formatINR, slugifyFilename } from '@/lib/utils';
 import { triggerHaptic } from '@/lib/haptics';
@@ -43,9 +45,21 @@ export function ShareSheet({
   const hasFixedAmount =
     config.amount !== '' && Number.isFinite(numericAmount) && numericAmount > 0;
 
+  const shortLink = useMemo(() => {
+    if (!upiUri) return { code: '', shortPath: '', url: '' };
+    return createShortPaymentLink({
+      upiId: config.upiId,
+      payeeName: displayName,
+      amount: config.amount,
+      note: config.note,
+      orderRef: config.orderRef,
+      upiUri,
+    });
+  }, [upiUri, config.upiId, displayName, config.amount, config.note, config.orderRef]);
+
   const summaryText = hasFixedAmount
-    ? `Pay ${formatINR(numericAmount)} to ${displayName} (${config.upiId})\n${upiUri}`
-    : `Pay ${displayName} (${config.upiId}) via UPI\n${upiUri}`;
+    ? `Pay ${formatINR(numericAmount)} to ${displayName} (${config.upiId})\n${shortLink.url || upiUri}`
+    : `Pay ${displayName} (${config.upiId}) via UPI\n${shortLink.url || upiUri}`;
 
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -54,7 +68,6 @@ export function ShareSheet({
     triggerHaptic(10);
     setBusy(true);
     try {
-      // Generate PNG directly from QR canvas (much faster & more reliable than DOM snapshot)
       const dataUrl = await generateQrPngDataUrl({
         data: upiUri,
         size: 1024,
@@ -81,7 +94,6 @@ export function ShareSheet({
         return;
       }
 
-      // Fallback to sharing payment link text via native share sheet
       await navigator.share({
         title: `UPI Payment — ${displayName}`,
         text: summaryText,
@@ -89,9 +101,8 @@ export function ShareSheet({
       onClose();
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        return; // User closed the native share dialog
+        return;
       }
-      // If browser blocked file share after async work, try text-only share or notify
       try {
         await navigator.share({
           title: `UPI Payment — ${displayName}`,
@@ -119,6 +130,7 @@ export function ShareSheet({
       allowCustomerAmount: false,
       note: config.note,
       upiUri,
+      paymentLink: shortLink.url,
     });
     window.open(url, '_blank', 'noopener,noreferrer');
     onClose();
@@ -145,7 +157,6 @@ export function ShareSheet({
       addToast({ title: 'QR image downloaded', variant: 'success' });
       onClose();
     } catch {
-      // Direct QR PNG fallback if html-to-image fails
       try {
         const dataUrl = await generateQrPngDataUrl({
           data: upiUri,
@@ -173,7 +184,6 @@ export function ShareSheet({
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
       } else {
-        // Legacy fallback for HTTP / mobile webviews
         const textarea = document.createElement('textarea');
         textarea.value = text;
         textarea.style.position = 'fixed';
@@ -192,7 +202,11 @@ export function ShareSheet({
       } else {
         setCopiedUri(true);
         setTimeout(() => setCopiedUri(false), 1800);
-        addToast({ title: 'Payment link copied', variant: 'success' });
+        addToast({
+          title: 'Short payment link copied',
+          description: shortLink.shortPath,
+          variant: 'success',
+        });
       }
     } catch {
       addToast({ title: 'Could not copy', variant: 'error' });
@@ -207,17 +221,41 @@ export function ShareSheet({
       description={`${displayName}${hasFixedAmount ? ` · ${formatINR(numericAmount)}` : ''}`}
     >
       <div className="space-y-1.5">
+        {/* Short Hashed Link Preview */}
+        {shortLink.code && (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-brand-border bg-brand-soft px-3.5 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Hash className="h-4 w-4 text-brand shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-secondary leading-none">
+                  Short Payment Link (Base62)
+                </p>
+                <p className="font-mono text-[13px] font-semibold text-brand truncate mt-1">
+                  {shortLink.shortPath}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy(shortLink.url, 'uri')}
+              className="h-8 px-2.5 rounded-lg bg-brand text-white text-[12px] font-semibold shrink-0 active:scale-[0.96] transition-transform focus-ring"
+            >
+              {copiedUri ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={handleWhatsApp}
-          className="w-full h-13 py-3 px-3.5 rounded-2xl flex items-center gap-3.5 text-left bg-emerald-500/10 hover:bg-emerald-500/15 active:scale-[0.99] transition-all focus-ring"
+          className="w-full py-3 px-3.5 rounded-2xl flex items-center gap-3.5 text-left bg-emerald-500/10 hover:bg-emerald-500/15 active:scale-[0.99] transition-all focus-ring"
         >
           <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <MessageCircle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[14.5px] font-semibold text-primary">Share on WhatsApp</p>
-            <p className="text-[12px] text-secondary">Send amount &amp; payment link</p>
+            <p className="text-[12px] text-secondary">Send amount &amp; short payment link</p>
           </div>
         </button>
 
@@ -257,7 +295,7 @@ export function ShareSheet({
 
         <button
           type="button"
-          onClick={() => handleCopy(upiUri, 'uri')}
+          onClick={() => handleCopy(shortLink.url || upiUri, 'uri')}
           className="w-full h-12 px-3.5 rounded-xl flex items-center gap-3.5 text-[14px] font-medium text-primary hover:bg-muted active:bg-muted transition-colors focus-ring"
         >
           {copiedUri ? (
@@ -265,7 +303,7 @@ export function ShareSheet({
           ) : (
             <Link2 className="h-[18px] w-[18px] text-secondary" />
           )}
-          <span>{copiedUri ? 'Payment link copied!' : 'Copy Payment Link'}</span>
+          <span>{copiedUri ? 'Short link copied!' : 'Copy Short Payment Link'}</span>
         </button>
 
         <button

@@ -138,6 +138,7 @@ export function buildWhatsAppShareUrl(params: {
   allowCustomerAmount: boolean;
   note?: string;
   upiUri: string;
+  paymentLink?: string;
 }): string {
   const lines: string[] = [];
   lines.push(`*Payment Request — ${params.payeeName || 'UPI Merchant'}*`);
@@ -154,7 +155,7 @@ export function buildWhatsAppShareUrl(params: {
   }
   lines.push('');
   lines.push(`Pay using any UPI app:`);
-  lines.push(params.upiUri);
+  lines.push(params.paymentLink || params.upiUri);
 
   return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
 }
